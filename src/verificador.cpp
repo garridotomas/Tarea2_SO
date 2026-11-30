@@ -26,6 +26,7 @@ ResultadoVerificacion verificar_traza(
     int escritores_activos = 0;
     int escritores_pendientes = 0;
     long contador_entradas_fifo = 0;
+    long contador_pedidos_fifo = 0;
 
 
     std::unordered_map<int, InfoHebra> estado_hebras;
@@ -45,6 +46,9 @@ ResultadoVerificacion verificar_traza(
             if (info.estado != EstadoHebra::Fuera) {
                 reportar_error(i, "La hebra " + std::to_string(ev.hebra) +
                                    " pidio sin haber salido de su operacion anterior");
+            }
+            if (politica == Politica::Fifo && ev.turno != contador_pedidos_fifo++) {
+                reportar_error(i, "No se cumple orden consecutivo en turnos Politica FIFO");
             }
             if (politica != Politica::Fifo && ev.turno != -1) {
                 reportar_error(i, "Turno distinto de -1 fuera de politica FIFO");
@@ -133,11 +137,16 @@ ResultadoVerificacion verificar_traza(
 
         } else if (ev.accion == Accion::Sale) {
             if (info.estado != EstadoHebra::Activo) {
-                reportar_error(i, "Escritor hizo Sale sin haber hecho Entra anteriormente");
+                reportar_error(i, "La hebra " + std::to_string(ev.hebra) +
+                                  " hizo Sale sin haber hecho Entra anteriormente");
             }
             if (info.tipo != ev.tipo) {
                 reportar_error(i, "La hebra " + std::to_string(ev.hebra) +
                                   " cambio de tipo en medio de Entra y Sale");
+            }
+            if (info.turno != ev.turno) {
+                reportar_error(i, "La hebra " + std::to_string(ev.hebra) +
+                                  " cambio de turno en medio de Entra y Sale");
             }
             if (ev.tipo == Tipo::Lectora) {
                 if (lectores_activos <= 0) {

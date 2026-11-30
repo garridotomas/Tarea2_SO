@@ -1,6 +1,10 @@
 #include "monitor_rw.h"
 #include <stdexcept>
 
+namespace {
+    thread_local long turno_hebra = -1;
+}
+
 MonitorRW::MonitorRW(Politica p, bool habilitar_traza)
     : politica(p), registrar_traza(habilitar_traza) {
 
@@ -19,6 +23,7 @@ void MonitorRW::entrar_lectura() {
     std::unique_lock<std::mutex> lock(m);
 
     if (politica == Politica::Lectores) {
+        turno_hebra = -1;
         anotar(Tipo::Lectora, Accion::Pide, -1);
         lectores_esperando++;
         cv_lectores.wait(lock, [&]() {return !escritor_activo;});
@@ -27,6 +32,7 @@ void MonitorRW::entrar_lectura() {
         anotar(Tipo::Lectora, Accion::Entra, -1);
 
     } else if (politica == Politica::Escritores) {
+        turno_hebra = -1;
         anotar(Tipo::Lectora, Accion::Pide, -1);
         lectores_esperando++;
         cv_lectores.wait(lock, [&] {return !escritor_activo && escritores_esperando == 0;});
@@ -36,6 +42,7 @@ void MonitorRW::entrar_lectura() {
 
     } else if (politica == Politica::Fifo) {
         long turno = siguiente_turno++;
+        turno_hebra = turno;
         anotar(Tipo::Lectora, Accion::Pide, turno);
         cv_fifo.wait(lock, [&] {return turno == turno_actual && !escritor_activo;});
         lectores_activos++;
@@ -48,7 +55,8 @@ void MonitorRW::entrar_lectura() {
 void MonitorRW::salir_lectura() {
     std::unique_lock<std::mutex> lock(m);
     lectores_activos--;
-    anotar(Tipo::Lectora, Accion::Sale, -1);
+    anotar(Tipo::Lectora, Accion::Sale, turno_hebra);
+    turno_hebra = -1;
 
     if (politica == Politica::Fifo) {
         if (lectores_activos == 0) {
@@ -65,6 +73,7 @@ void MonitorRW::entrar_escritura() {
     std::unique_lock<std::mutex> lock(m);
 
     if (politica == Politica::Lectores) {
+        turno_hebra = -1;
         anotar(Tipo::Escritora, Accion::Pide, -1);
         escritores_esperando++;
         cv_escritores.wait(lock, [&] {
@@ -73,7 +82,9 @@ void MonitorRW::entrar_escritura() {
         escritores_esperando--;
         escritor_activo = true;
         anotar(Tipo::Escritora, Accion::Entra, -1);
+
     } else if(politica == Politica::Escritores) {
+        turno_hebra = -1;
         anotar(Tipo::Escritora, Accion::Pide, -1);
         escritores_esperando++;
         cv_escritores.wait(lock, [&] {
@@ -85,6 +96,7 @@ void MonitorRW::entrar_escritura() {
 
     } else if (politica == Politica::Fifo) {
         long turno = siguiente_turno++;
+        turno_hebra = turno;
         anotar(Tipo::Escritora, Accion::Pide, turno);
         cv_fifo.wait(lock, [&] {
             return turno == turno_actual && !escritor_activo && lectores_activos == 0;
@@ -98,7 +110,8 @@ void MonitorRW::entrar_escritura() {
 void MonitorRW::salir_escritura() {
     std::unique_lock<std::mutex> lock(m);
     escritor_activo = false;
-    anotar(Tipo::Escritora, Accion::Sale, -1);
+    anotar(Tipo::Escritora, Accion::Sale, turno_hebra);
+    turno_hebra = -1;
 
     if (politica == Politica::Fifo) {
         cv_fifo.notify_all();
