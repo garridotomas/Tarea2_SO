@@ -228,7 +228,7 @@ int main() {
                 probar_carga(politica, traza);
             }
         }
-        std::cout << "OK: pruebas del monitor completadas\n";
+        std::cout << "OK: Pruebas del monitor completadas\n";
     } catch (const std::exception& error) {
         std::cerr << "ERROR: " << error.what() << '\n';
         return 1;

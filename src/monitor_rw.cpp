@@ -85,7 +85,7 @@ void MonitorRW::entrar_escritura() {
 
     } else if (politica == Politica::Fifo) {
         long turno = siguiente_turno++;
-        anotar(Tipo::Escritora, Accion::Pide, -1);
+        anotar(Tipo::Escritora, Accion::Pide, turno);
         cv_fifo.wait(lock, [&] {
             return turno == turno_actual && !escritor_activo && lectores_activos == 0;
         });
