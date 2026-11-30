@@ -82,23 +82,26 @@ void probar_lectoras_concurrentes(Politica politica, bool traza) {
            "Traza incorrecta en la prueba de lectoras concurrentes");
 }
 
-// Esta comprobacion es local a las pruebas; no reemplaza el verificador R6.
+//Esta comprobacion es local a las pruebas
 void revisar_traza(const std::vector<AnotacionTraza>& traza,
                    Politica politica, int hebras, int operaciones) {
-    std::vector<int> estado(hebras, 0); // 0: fuera, 1: pendiente, 2: dentro.
+    std::vector<int> estado(hebras, 0);
     std::vector<int> terminadas(hebras, 0);
     int lectoras = 0;
     int lectoras_pendientes = 0;
     int escritoras_pendientes = 0;
     bool escritora = false;
     long evidencia = 0;
+    long siguiente_turno_esperado = 0;
 
     exigir(traza.size() == static_cast<std::size_t>(hebras * operaciones * 3),
            "Faltan o sobran eventos en la traza");
     for (std::size_t i = 0; i < traza.size(); ++i) {
         const auto& evento = traza[i];
         exigir(evento.hebra >= 0 && evento.hebra < hebras, "ID fuera de rango");
-        exigir(evento.turno == -1, "Turno inesperado fuera de FIFO");
+        if (politica != Politica::Fifo) {
+            exigir(evento.turno == -1, "Turno inesperado fuera de FIFO");
+        }
         const bool lectura = evento.tipo == Tipo::Lectora;
         exigir(lectura == (evento.hebra < 4), "Tipo de hebra incorrecto");
         int& actual = estado[evento.hebra];
@@ -118,10 +121,18 @@ void revisar_traza(const std::vector<AnotacionTraza>& traza,
         } else if (evento.accion == Accion::Entra) {
             exigir(actual == 1, "Entrada sin solicitud");
             exigir(!escritora, "Entrada durante una escritura activa");
+            if (politica == Politica::Fifo) {
+                exigir(evento.turno == siguiente_turno_esperado, 
+                       "No se cumple el orden FIFO en Entra");
+                    ++siguiente_turno_esperado;
+            }
             if (lectura) {
                 if (politica == Politica::Escritores) {
                     exigir(escritoras_pendientes == 0,
                            "Una lectora adelanto a una escritora pendiente");
+                }
+                if (politica == Politica::Fifo && lectoras > 0) {
+                    ++evidencia;
                 }
                 ++lectoras;
             } else {
@@ -129,7 +140,7 @@ void revisar_traza(const std::vector<AnotacionTraza>& traza,
                 if (politica == Politica::Lectores) {
                     exigir(lectoras_pendientes == 0,
                            "Una escritora adelanto a una lectora pendiente");
-                } else if (lectoras_pendientes > 0) {
+                } else if (politica == Politica::Escritores && lectoras_pendientes > 0) {
                     ++evidencia;
                 }
                 escritora = true;
@@ -151,8 +162,8 @@ void revisar_traza(const std::vector<AnotacionTraza>& traza,
     for (int cantidad : terminadas) {
         exigir(cantidad == operaciones, "Una hebra no termino sus operaciones");
     }
-    std::cout << "  Eventos: " << traza.size()
-              << "; casos de prioridad observados: " << evidencia << '\n';
+    std::cout << "Eventos: " << traza.size()
+              << "; casos de prioridad/concurrencia observados: " << evidencia << '\n';
 }
 
 void probar_carga(Politica politica, bool traza) {
@@ -207,21 +218,16 @@ void probar_carga(Politica politica, bool traza) {
 int main() {
     LimitePrueba limite;
     try {
-        for (auto politica : {Politica::Lectores, Politica::Escritores}) {
-            std::cout << (politica == Politica::Lectores ? "Lectores" : "Escritores")
-                      << '\n';
+        for (auto politica : {Politica::Lectores, Politica::Escritores, Politica::Fifo}) {
+            const char* nombre = (politica == Politica::Lectores) ? "Lectores"
+                               : (politica == Politica::Escritores) ? "Escritores"
+                               : "FIFO";
+            std::cout << nombre << '\n';
             for (bool traza : {true, false}) {
                 probar_lectoras_concurrentes(politica, traza);
                 probar_carga(politica, traza);
             }
         }
-        bool fifo_pendiente = false;
-        try {
-            MonitorRW fifo(Politica::Fifo);
-        } catch (const std::logic_error&) {
-            fifo_pendiente = true;
-        }
-        exigir(fifo_pendiente, "FIFO debe informar que esta pendiente");
         std::cout << "OK: pruebas del monitor completadas\n";
     } catch (const std::exception& error) {
         std::cerr << "ERROR: " << error.what() << '\n';
