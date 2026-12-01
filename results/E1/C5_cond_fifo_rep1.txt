@@ -1,0 +1,23 @@
+COMANDO: /home/matyminito/Escritorio/Tarea2SO/Tarea2_SO_P1_final/rw cond fifo 8 1 200 1000 100
+CODIGO DE SALIDA: 0
+
+
+========== RESUMEN ==========
+Modo: cond
+Politica: fifo
+Version final: 200 / esperada: 200
+Doble version final: 400 / esperada: 400
+Inconsistencias: 0
+Violaciones de exclusion: 0
+Maximo lectoras simultaneas: 8
+Tiempo pared (s): 0.262096
+Tiempo CPU (s): 0.086393
+Espera promedio lectoras (us): 248.152973
+Espera maxima lectoras (us): 395.513000
+Espera promedio escritoras (us): 1145.697345
+Espera maxima escritoras (us): 1255.498000
+Politica OK: SI
+Operaciones totales: 1800
+Evidencia: 1400
+Correcto: SI
+

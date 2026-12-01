@@ -1,0 +1,23 @@
+COMANDO: /home/matyminito/Escritorio/Tarea2SO/Tarea2_SO_P1_final/rw cond escritores 8 1 200 1000 100
+CODIGO DE SALIDA: 0
+
+
+========== RESUMEN ==========
+Modo: cond
+Politica: escritores
+Version final: 200 / esperada: 200
+Doble version final: 400 / esperada: 400
+Inconsistencias: 0
+Violaciones de exclusion: 0
+Maximo lectoras simultaneas: 8
+Tiempo pared (s): 0.252576
+Tiempo CPU (s): 0.030262
+Espera promedio lectoras (us): 192.831214
+Espera maxima lectoras (us): 40139.035000
+Espera promedio escritoras (us): 43.181510
+Espera maxima escritoras (us): 1079.357000
+Politica OK: SI
+Operaciones totales: 1800
+Evidencia: 20
+Correcto: SI
+
