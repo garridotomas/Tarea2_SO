@@ -31,3 +31,8 @@ clean:
 	$(RM) $(OBJECTS) $(DEPS) $(MONITOR_TEST) $(MONITOR_TEST).exe $(MONITOR_TEST_DEPS) rw
 
 -include $(DEPS) $(MONITOR_TEST_DEPS)
+
+test-atomico: build/comunes.o build/control_atomico_rw.o tests/prueba_atomico.cpp
+	mkdir -p build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $^ $(LDLIBS) -o build/prueba_atomico
+	./build/prueba_atomico
