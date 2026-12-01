@@ -11,3 +11,8 @@ __pycache__/
 .DS_Store
 Thumbs.db
 /.vscode/c_cpp_properties.json
+# Evidencias individuales de E1, respaldadas en ZIP
+/results/E1/C[1-5]_*_rep*.txt
+/results/E1/traza_lectores.txt
+/results/E1/traza_escritores.txt
+/results/E1/traza_fifo.txt
