@@ -1,0 +1,23 @@
+COMANDO: /home/matyminito/Escritorio/Tarea2SO/Tarea2_SO_P1_final/rw atomic escritores 8 8 100 0 0
+CODIGO DE SALIDA: 0
+
+
+========== RESUMEN ==========
+Modo: atomic
+Politica: escritores
+Version final: 800 / esperada: 800
+Doble version final: 1600 / esperada: 1600
+Inconsistencias: 0
+Violaciones de exclusion: 0
+Maximo lectoras simultaneas: 1
+Tiempo pared (s): 0.000434
+Tiempo CPU (s): 0.000892
+Espera promedio lectoras (us): 0.031186
+Espera maxima lectoras (us): 0.161000
+Espera promedio escritoras (us): 0.028006
+Espera maxima escritoras (us): 0.110000
+Fallos recurso ocupado: 0
+Fallos escritoras esperando: 0
+Fallos CAS: 0
+Correcto: SI
+
