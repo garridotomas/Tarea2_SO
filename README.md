@@ -51,48 +51,52 @@ traza también debe aparecer "Politica OK: SI". Una evidencia de cero
 indica que el caso de prioridad o concurrencia medido no se observó en
 esa corrida.
 
-Reproducción de E1 y E2
-----------------------
-Después de compilar, copia este bloque en Bash desde la raíz del
-repositorio. E1 ejecuta las cuatro variantes con traza en modo cond.
-E2 compara cond y atomic con prioridad de escritores y el argumento
-notraza. Para el caso sin pausas, E2 usa K=10000.
+Reproducción de E1
+------------------
+Después de compilar, ejecuta este bloque en Bash desde la raíz del
+repositorio. Prueba las tres políticas de cond y la política de escritores
+en atomic, con cinco corridas por variante y configuración.
 
     (
         set -e
-        mkdir -p results/e1 results/e2
+        mkdir -p results/e1
         casos=("1 1 20 500 500" "6 2 100 200 500" "2 6 100 500 200"
                "8 8 100 0 0" "8 1 200 1000 100")
-        for fase in e1 e2; do
-            if [ "$fase" = e1 ]; then
-                variantes=(cond:lectores cond:escritores cond:fifo atomic:escritores)
-                opciones=()
-            else
-                variantes=(cond:escritores atomic:escritores)
-                opciones=(notraza)
-            fi
-            caso=0
-            for parametros in "${casos[@]}"; do
-                read -r L E K dur_lec dur_esc <<< "$parametros"
-                caso=$((caso + 1))
-                if [ "$fase" = e2 ] && [ "$caso" -eq 4 ]; then
-                    K=10000
-                fi
-                for variante in "${variantes[@]}"; do
-                    modo=${variante%%:*}
-                    politica=${variante#*:}
-                    for repeticion in {1..5}; do
-                        salida="results/$fase/caso${caso}_${modo}_${politica}_r${repeticion}.txt"
-                        ./rw "$modo" "$politica" "$L" "$E" "$K" "$dur_lec" "$dur_esc" \
-                            "${opciones[@]}" > "$salida"
-                    done
+        variantes=(cond:lectores cond:escritores cond:fifo atomic:escritores)
+        caso=0
+        for parametros in "${casos[@]}"; do
+            read -r L E K dur_lec dur_esc <<< "$parametros"
+            caso=$((caso + 1))
+            for variante in "${variantes[@]}"; do
+                modo=${variante%%:*}
+                politica=${variante#*:}
+                for repeticion in {1..5}; do
+                    salida="results/e1/caso${caso}_${modo}_${politica}_r${repeticion}.txt"
+                    ./rw "$modo" "$politica" "$L" "$E" "$K" "$dur_lec" "$dur_esc" \
+                        > "$salida"
                 done
             done
         done
     )
 
-Se generan 100 archivos en results/e1 y 50 en results/e2. Si vuelves
-a ejecutar el bloque, se reemplazan esos archivos. Para el informe, agrupa los
-resultados E2 por caso y modo y calcula los promedios de las cinco
-corridas. El ejecutable verifica la traza en memoria y muestra un
-resumen. Los fragmentos de eventos para el anexo se preparan aparte.
+Se guardan 100 resúmenes en results/e1. En modo cond se registra y verifica
+la traza en memoria. Los fragmentos de eventos del anexo se preparan aparte.
+
+Reproducción de E2
+------------------
+Desde la raíz del repositorio, con Python 3.9 o posterior:
+
+```sh
+make
+python3 scripts/ejecutar_e2.py
+```
+
+El script usa la biblioteca estándar de Python. Ejecuta cond y atomic
+con prioridad de escritores y notraza. Realiza cinco corridas por modo
+y configuración, con K=10000 en el caso sin pausas. Al repetir E2, el
+script reemplaza ambos CSV.
+
+- [Mediciones individuales](results/e2/mediciones.csv) con las 50 corridas.
+- [Promedios](results/e2/promedios.csv) con una fila por caso y modo.
+- [Metodología y análisis](results/README.md#e2-costo-de-sincronización),
+  con el entorno de medición y la comparación entre ambos modos.
