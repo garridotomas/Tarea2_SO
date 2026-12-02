@@ -146,6 +146,36 @@ bool leer_argumentos(int argc, char *argv[], Config &config){
     config.L= static_cast<int>(L);
     config.E= static_cast<int>(E);
 
+    // Verificar que E*K no desborde long.
+if(E> std::numeric_limits<long>::max() / config.K){
+    std::cerr
+        << "Error: E*K excede el rango de long\n";
+
+    return false;
+}
+
+long EK= E * config.K;
+
+// Verificar que 2*E*K no desborde long.
+if(EK> std::numeric_limits<long>::max() / 2){
+    std::cerr
+        << "Error: 2*E*K excede el rango de long\n";
+
+    return false;
+}
+
+// Verificar que (L+E)*K no desborde long.
+long total_hebras= L + E;
+
+if(total_hebras>
+   std::numeric_limits<long>::max() / config.K){
+
+    std::cerr
+        << "Error: (L+E)*K excede el rango de long\n";
+
+    return false;
+}
+
     if(argc== 9){
         if(std::string(argv[8])!= "notraza"){
             std::cerr
@@ -567,6 +597,11 @@ int main(int argc, char *argv[]){
         }
     }
 
+
+    long operaciones_totales=
+    static_cast<long>(config.L + config.E)
+    * config.K;
+
     long operaciones_lectura=
         static_cast<long>(config.L) *
         config.K;
@@ -787,6 +822,11 @@ int main(int argc, char *argv[]){
         std::cout
             << "Politica OK: "
             << (politica_ok ? "SI" : "NO")
+            << "\n";
+
+        std::cout
+            << "Operaciones totales: "
+            << operaciones_totales
             << "\n";
 
         std::cout

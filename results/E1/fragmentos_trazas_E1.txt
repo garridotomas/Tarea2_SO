@@ -1,0 +1,22 @@
+FRAGMENTOS REALES DE TRAZAS E1
+Eventos seleccionados y ordenados por indice.
+Los eventos intermedios pueden estar omitidos.
+
+=== PRIORIDAD DE LECTORES ===
+TRAZA 16 | hebra=8 | tipo=E | accion=Pide | turno=-1
+TRAZA 18 | hebra=0 | tipo=L | accion=Pide | turno=-1
+TRAZA 19 | hebra=0 | tipo=L | accion=Entra | turno=-1
+
+=== PRIORIDAD DE ESCRITORES ===
+TRAZA 4 | hebra=2 | tipo=E | accion=Pide | turno=-1
+TRAZA 11 | hebra=0 | tipo=L | accion=Pide | turno=-1
+TRAZA 14 | hebra=2 | tipo=E | accion=Entra | turno=-1
+TRAZA 15 | hebra=2 | tipo=E | accion=Sale | turno=-1
+TRAZA 1808 | hebra=0 | tipo=L | accion=Entra | turno=-1
+
+=== FIFO ===
+TRAZA 0 | hebra=0 | tipo=L | accion=Pide | turno=0
+TRAZA 1 | hebra=0 | tipo=L | accion=Entra | turno=0
+TRAZA 2 | hebra=2 | tipo=L | accion=Pide | turno=1
+TRAZA 3 | hebra=2 | tipo=L | accion=Entra | turno=1
+
